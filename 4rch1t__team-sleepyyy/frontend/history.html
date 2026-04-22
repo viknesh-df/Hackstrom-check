@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERIFAI - LEDGER_HISTORY</title>
+    <link rel="icon" type="image/jpeg" href="/assets/logo.jpeg">
+    <link rel="stylesheet" href="base.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet">
+    <script>
+        // Auth check
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = "login.html";
+        }
+    </script>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header" style="text-align: center; margin-bottom: 30px;">
+                <a href="index.html" class="logo">
+                    <img src="/assets/logo.jpeg" alt="VerifAI Logo" style="height: 100px; width: auto; border-radius: 8px;">
+                </a>
+            </div>
+
+            <div class="operator-block">
+                <span class="operator-status">OPERATOR_LOGGED_IN</span>
+                <span class="operator-id">SYS_ADMIN_0824</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span style="margin-right: 15px;">01</span> DASHBOARD
+                </a>
+                <a href="history.html" class="nav-item active">
+                    <span style="margin-right: 15px;">02</span> LEDGER_HISTORY
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" onclick="logout()" class="nav-item" style="padding: 0; color: var(--accent-color);">
+                    TERMINATE_SESSION_
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-meta">
+                    <span class="system-path">/ROOT/SYSTEM/ARCHIVE/v2.1</span>
+                    <h1 style="font-size: 3.5rem;">LEDGER_HISTORY</h1>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-box" style="text-align: right;">
+                        <span style="display:block; font-size: 0.6rem; color: #555; font-weight: 900;">TOTAL_RECORDS</span>
+                        <span style="font-family: monospace; color: var(--accent-color);" id="total-count">...</span>
+                    </div>
+                </div>
+            </header>
+
+            <section>
+                <div class="box" style="border-color: rgba(255, 77, 0, 0.2); padding: 0;">
+                    <table class="stream-table">
+                        <thead>
+                            <tr>
+                                <th width="15%">TIMESTAMP</th>
+                                <th width="15%">DECISION</th>
+                                <th width="45%">REASONING_PREVIEW</th>
+                                <th width="10%">CONFIDENCE</th>
+                                <th width="15%">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body">
+                            <!-- Data populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Chatbot UI -->
+    <div class="chatbot-container minimized" id="chatbot">
+        <div class="chatbot-header" onclick="toggleChat()">
+            <h4>VERIFAI_ASSISTANT</h4>
+            <span id="chat-toggle-icon">+</span>
+        </div>
+        <div class="chatbot-messages" id="chat-messages">
+            <div class="chat-msg ai">SYSTEM_READY. How can I assist with the ledger today?</div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chat-input" placeholder="Query ledger..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = "login.html";
+        }
+
+        // Chatbot Logic
+        function toggleChat() {
+            const chatbot = document.getElementById('chatbot');
+            const icon = document.getElementById('chat-toggle-icon');
+            chatbot.classList.toggle('minimized');
+            icon.innerText = chatbot.classList.contains('minimized') ? '+' : '-';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const messages = document.getElementById('chat-messages');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            // Add user message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg user';
+            userDiv.innerText = text;
+            messages.appendChild(userDiv);
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+
+            // Add loading message
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'chat-msg ai';
+            loadingDiv.innerText = 'ANALYZING_ARCHIVE...';
+            messages.appendChild(loadingDiv);
+            messages.scrollTop = messages.scrollHeight;
+
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                
+                const data = await response.json();
+                loadingDiv.innerText = data.response;
+            } catch (err) {
+                loadingDiv.innerText = 'ERROR: Chat engine offline.';
+            }
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function fetchHistory() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const highlightId = urlParams.get('id');
+                
+                const response = await fetch(`${API_URL}/history`);
+                const data = await response.json();
+                const tbody = document.getElementById('history-body');
+                const countSpan = document.getElementById('total-count');
+                
+                countSpan.innerText = data.length.toString().padStart(4, '0');
+                
+                const getStatusBadge = (decision) => {
+                    const status = decision || 'REJECTED';
+                    return `<span class="badge ${status}" style="border-color: currentColor;">${status}</span>`;
+                };
+
+                tbody.innerHTML = data.map(r => `
+                    <tr class="${highlightId == r.id ? 'highlight-row' : ''}" id="report-${r.id}">
+                        <td style="font-size:0.75rem; color:#888;">${new Date(r.created_at).toLocaleString()}</td>
+                        <td>${getStatusBadge(r.decision)}</td>
+                        <td style="font-family: monospace; font-size: 0.7rem;">${(r.reasons || []).join(' | ').substring(0, 100)}...</td>
+                        <td style="font-family: monospace; color: var(--accent-color);">${(r.confidence_score || 0).toFixed(1)}%</td>
+                        <td>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn" style="padding:5px 10px; font-size:0.6rem;" onclick="window.location.href='index.html?view=${r.id}'">VIEW</button>
+                                <button class="btn btn-outline" style="padding:5px 10px; font-size:0.6rem; border-color:var(--accent-color); color:var(--accent-color);" onclick="window.location.href='${API_URL}/report/${r.id}/pdf'">PDF</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                if (highlightId) {
+                    const el = document.getElementById(`report-${highlightId}`);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } catch (err) {
+                console.error('History Error:', err);
+            }
+        }
+
+        fetchHistory();
+    </script>
+</body>
+</html>

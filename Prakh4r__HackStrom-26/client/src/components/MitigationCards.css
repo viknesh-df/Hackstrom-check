@@ -1,0 +1,64 @@
+.mitigation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mitigation-header {
+  margin-bottom: 4px;
+}
+
+.mitigation-header h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.mitigation-header p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mitigation-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mitigation-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.mitigation-card.priority-high { border-left: 3px solid var(--risk-high); }
+.mitigation-card.priority-medium { border-left: 3px solid var(--risk-med); }
+.mitigation-card.priority-low { border-left: 3px solid var(--risk-low); }
+
+.mit-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+.mit-content { flex: 1; }
+
+.mit-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.mit-top h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mit-content p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}

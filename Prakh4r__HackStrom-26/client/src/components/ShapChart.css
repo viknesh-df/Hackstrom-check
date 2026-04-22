@@ -1,0 +1,122 @@
+.shap-chart-wrapper {
+  padding: 8px;
+}
+
+.shap-chart h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.shap-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.shap-bars { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 12px; 
+}
+
+.shap-bar-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 60px;
+  gap: 16px;
+  align-items: center;
+}
+
+.shap-feature-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shap-bar-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 12px;
+  position: relative;
+}
+
+/* Center axis indicator */
+.shap-bar-container::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: var(--border-subtle);
+  transform: translateX(-50%);
+}
+
+.shap-bar-center {
+  display: flex;
+  height: 100%;
+}
+
+.shap-bar-center:first-child {
+  justify-content: flex-end;
+}
+
+.shap-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+
+.shap-bar-positive {
+  background: var(--risk-high);
+}
+
+.shap-bar-negative {
+  background: var(--risk-low);
+}
+
+.shap-value {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.shap-value.positive { color: var(--risk-high); }
+.shap-value.negative { color: var(--risk-low); }
+
+.shap-legend {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .shap-bar-row {
+    grid-template-columns: 100px 1fr 50px;
+  }
+}

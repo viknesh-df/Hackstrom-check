@@ -1,0 +1,129 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AppNav.css  —  Styles for the shared two-row navigation bar
+───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Root header ── */
+.appnav-header {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* ── Top bar (brand + user actions) ── */
+.appnav-topbar {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+}
+
+/* ── Brand logo image ── */
+.appnav-logo {
+  height: 36px;
+  width: 36px;
+  object-fit: contain;
+}
+
+/* ── Brand name ── */
+.appnav-brand-name {
+  font-family: "Bebas Neue", "Syne", sans-serif;
+  font-size: 20px;
+  letter-spacing: 4px;
+  color: #0284c7;
+  text-shadow: 0 0 20px rgba(2, 132, 199, 0.4);
+}
+
+/* ── Brand tagline ── */
+.appnav-brand-tagline {
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #64748b;
+}
+
+/* ── Live status dot ── */
+.appnav-live-dot {
+  background: #059669;
+  box-shadow: 0 0 8px #059669;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+/* ── "ONLINE" label ── */
+.appnav-live-label {
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #059669;
+}
+
+/* ── CII mini badge button ── */
+.appnav-cii-badge {
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #9ca3af;
+  cursor: default;
+}
+.appnav-cii-badge.clickable {
+  cursor: pointer;
+}
+
+/* ── CII rating colour helpers ── */
+.appnav-cii-rating-A {
+  color: #22c55e;
+}
+.appnav-cii-rating-B {
+  color: #84cc16;
+}
+.appnav-cii-rating-C {
+  color: #eab308;
+}
+.appnav-cii-rating-D,
+.appnav-cii-rating-E {
+  color: #ef4444;
+}
+
+/* ── User action links (Profile / Logout) ── */
+.appnav-user-link {
+  color: #64748b;
+}
+.appnav-user-link:hover {
+  color: #0284c7;
+}
+.appnav-logout-link {
+  color: #64748b;
+}
+.appnav-logout-link:hover {
+  color: #ff4b6e;
+}
+
+/* ── Tab divider ── */
+.appnav-tab-divider {
+  border-left: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* ── Nav tab — base ── */
+.appnav-tab {
+  color: #64748b;
+  border-bottom: 2px solid transparent;
+  letter-spacing: 0.5px;
+}
+.appnav-tab:hover {
+  color: #334155;
+}
+
+/* ── Nav tab — active (main section) ── */
+.appnav-tab.appnav-tab--active-main {
+  color: #0284c7;
+  border-bottom-color: #0284c7;
+}
+.appnav-tab.appnav-tab--active-main:hover {
+  color: #0284c7;
+}
+
+/* ── Analytical nav tab — active ── */
+.appnav-tab--analytical:hover {
+  color: #c4b5fd;
+}
+.appnav-tab--analytical.appnav-tab--active-analytical {
+  color: #a78bfa;
+  border-bottom-color: #a78bfa;
+}
+.appnav-tab--analytical.appnav-tab--active-analytical:hover {
+  color: #a78bfa;
+}

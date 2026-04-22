@@ -1,0 +1,35 @@
+# Core Framework
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg2-binary
+passlib[argon2]
+python-jose
+python-multipart
+python-dotenv
+email-validator
+
+# Data Processing
+pandas
+xarray
+netCDF4
+networkx
+shapely
+geopy
+openpyxl
+geopandas
+rtree
+scipy
+
+# HTTP Client
+requests
+httpx
+redis
+rq
+
+# AI Provider — Groq uses the OpenAI Python client
+# Required for Groq / OpenAI chat agent (function calling)
+openai
+# google-generativeai # Uncomment for Gemini AI agent

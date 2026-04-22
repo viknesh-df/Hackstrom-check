@@ -1,0 +1,12 @@
+Backend/.venv
+Backend/__pycache__
+Backend/*.pyc
+Backend/.env
+Frontend/node_modules
+Frontend/dist
+Frontend/.env
+Frontend/.env.local
+.git
+.vscode
+Thumbs.db
+.DS_Store

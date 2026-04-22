@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+redis
+rq==1.16.1
+python-jose[cryptography]
+bcrypt
+python-dotenv
+cryptography
+PyPDF2
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.23

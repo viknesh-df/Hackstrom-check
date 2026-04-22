@@ -1,0 +1,273 @@
+x-backend-env: &backend-env
+  SECRET_KEY: ${SECRET_KEY}
+  ALGORITHM: ${ALGORITHM}
+  ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
+  SQLALCHEMY_DATABASE_URI: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-gubernator}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-gubernator}
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+  AISSTREAM_API_KEY: ${AISSTREAM_API_KEY}
+  ENABLE_AISSTREAM: ${ENABLE_AISSTREAM:-false}
+  REDIS_URL: redis://redis:6379/0
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  BACKGROUND_SCHEDULER_MODE: external
+  POLLER_QUEUE_NAME: ${POLLER_QUEUE_NAME:-gubernator-pollers}
+  AGENT_QUEUE_NAME: ${AGENT_QUEUE_NAME:-gubernator-agents}
+  AGENT_JOB_TIMEOUT_SECONDS: ${AGENT_JOB_TIMEOUT_SECONDS:-180}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gubernator-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gubernator}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-gubernator}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      gubernator-net:
+        aliases:
+          - postgres
+
+  redis:
+    image: redis:7-alpine
+    container_name: gubernator-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      gubernator-net:
+        aliases:
+          - redis
+
+  backend:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-backend
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      gubernator-net:
+        aliases:
+          - api
+          - backend
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-scheduler
+    command: ["python", "-m", "app.scheduler_service"]
+    environment:
+      <<: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - scheduler
+
+  poller-worker-1:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-poller-worker-1
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: poller-worker-1
+      WORKER_QUEUES: ${POLLER_QUEUE_NAME:-gubernator-pollers}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - poller-worker-1
+
+  poller-worker-2:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-poller-worker-2
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: poller-worker-2
+      WORKER_QUEUES: ${POLLER_QUEUE_NAME:-gubernator-pollers}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - poller-worker-2
+
+  agent-worker-1:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-agent-worker-1
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: agent-worker-1
+      WORKER_QUEUES: ${AGENT_QUEUE_NAME:-gubernator-agents}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - agent-worker-1
+
+  agent-worker-2:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-agent-worker-2
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: agent-worker-2
+      WORKER_QUEUES: ${AGENT_QUEUE_NAME:-gubernator-agents}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - agent-worker-2
+
+  agent-worker-3:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-agent-worker-3
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: agent-worker-3
+      WORKER_QUEUES: ${AGENT_QUEUE_NAME:-gubernator-agents}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - agent-worker-3
+
+  agent-worker-4:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-agent-worker-4
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: agent-worker-4
+      WORKER_QUEUES: ${AGENT_QUEUE_NAME:-gubernator-agents}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - agent-worker-4
+
+  agent-worker-5:
+    build:
+      context: .
+      dockerfile: Backend/Dockerfile
+    container_name: gubernator-agent-worker-5
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      RQ_WORKER_NAME: agent-worker-5
+      WORKER_QUEUES: ${AGENT_QUEUE_NAME:-gubernator-agents}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - agent-worker-5
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+    container_name: gubernator-frontend
+    ports:
+      - "8080:8080"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-/api/v1}
+      VITE_AIS_WS_URL: ${VITE_AIS_WS_URL:-/ws}
+      VITE_BACKEND_ORIGIN: ${VITE_BACKEND_ORIGIN:-http://backend:8000}
+      NEWS_API_KEY: ${NEWS_API_KEY}
+      VITE_XWEATHER_CLIENT_ID: ${VITE_XWEATHER_CLIENT_ID}
+      VITE_XWEATHER_CLIENT_SECRET: ${VITE_XWEATHER_CLIENT_SECRET}
+      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      gubernator-net:
+        aliases:
+          - web
+          - frontend
+
+networks:
+  gubernator-net:
+    name: gubernator-net
+    driver: bridge
+
+volumes:
+  postgres-data:

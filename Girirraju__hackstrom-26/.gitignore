@@ -1,0 +1,29 @@
+# --- Python Environment ---
+Backend/.venv/
+Backend/__pycache__/
+Backend/*.pyc
+Backend/.env
+Backend/Dataset/*.pkl
+Backend/Dataset/*.nc
+Backend/validation_output.txt
+Backend/result.txt
+Backend/check_vessels.py
+Backend/debug_malacca.py
+Backend/validate_system.py
+
+# --- Node Environment ---
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env.local
+Frontend/.DS_Store
+
+# --- IDE & OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Large Datasets ---
+Backend/Dataset/
+.env
+Backend/__pycache__

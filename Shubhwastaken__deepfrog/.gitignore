@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+venv/
+node_modules/
+build/
+uploads/
+reports/
+data/
+*.egg-info/
+.pytest_cache/
+.pytest-temp/
+pytest-cache-files-*/
+*-dev.out.log
+*-dev.err.log

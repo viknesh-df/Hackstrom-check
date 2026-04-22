@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard | AgentRouteAI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: { extend: {
+            "colors": {
+                "surface-container-high":"#1d1f2b","on-primary-fixed":"#000000",
+                "surface-bright":"#2a2b3a","primary-container":"#b28cff",
+                "on-surface":"#f1effd","surface-variant":"#242532",
+                "on-primary":"#3c0089","surface-container-highest":"#242532",
+                "background":"#0d0e17","error":"#ff6e84",
+                "surface-container":"#181924","surface":"#0d0e17",
+                "secondary-dim":"#00caed","secondary":"#00d9ff",
+                "outline-variant":"#474752","primary-dim":"#8a4cfc",
+                "surface-container-low":"#12131d","on-background":"#f1effd",
+                "primary":"#bd9dff","secondary-container":"#00687b",
+                "outline":"#757480","on-surface-variant":"#abaab7",
+                "on-secondary":"#004755","tertiary":"#ffb148",
+                "tertiary-container":"#f8a010","error-container":"#a70138",
+                "on-error-container":"#ffb2b9","primary-fixed-dim":"#a67aff",
+                "secondary-fixed-dim":"#00d6fb","tertiary-dim":"#e79400"
+            },
+            "fontFamily":{"headline":["Inter"],"body":["Inter"],"label":["Inter"],"mono":["JetBrains Mono"]}
+        }}
+    }
+</script>
+<style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .glass-panel { background: rgba(24, 25, 36, 0.7); backdrop-filter: blur(20px); }
+    .kinetic-gradient { background: linear-gradient(135deg, #00D9FF 0%, #7C3AED 100%); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .radial-progress { display:inline-grid; place-content:center; position:relative; }
+    .radial-progress::after { content:""; position:absolute; inset:0; border-radius:50%; padding:var(--thickness); background:conic-gradient(currentColor calc(var(--value)*1%), #1d1f2b 0); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; color:var(--tw-gradient-from); }
+</style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-[#0D0E17]/70 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-6 h-16 shadow-[0_8px_32px_rgba(189,157,255,0.08)]">
+    <div class="flex items-center gap-8">
+        <a href="/" class="text-xl font-bold bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent font-headline tracking-tight no-underline">AgentRouteAI</a>
+        <nav class="hidden md:flex gap-6">
+            <a class="font-semibold tracking-tight text-white border-b-2 border-cyan-400 pb-1" href="/">Dashboard</a>
+            <a class="font-semibold tracking-tight text-slate-400 hover:text-white transition-colors" href="/logs">Logs</a>
+            <a class="font-semibold tracking-tight text-slate-400 hover:text-white transition-colors" href="/analysis">Analysis</a>
+            <a id="nav-admin-link" class="hidden font-semibold tracking-tight hover:text-white transition-colors" href="/admin" style="color:#00d9ff;">⚡ Admin</a>
+        </nav>
+    </div>
+    <div class="flex items-center gap-4">
+        <a href="/analysis" class="px-4 py-2 kinetic-gradient rounded-lg text-sm font-bold text-white no-underline active:scale-95 transition-transform flex items-center gap-2 shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-sm">bolt</span> New Analysis
+        </a>
+        <div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-lg border border-white/5 cursor-pointer" id="user-chip">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center text-[11px] font-bold text-white" id="user-chip-avatar">?</div>
+            <div class="hidden sm:block">
+                <div class="text-xs font-semibold text-on-surface leading-tight" id="user-chip-name">—</div>
+                <div class="text-[10px] text-outline leading-tight" id="user-chip-org">—</div>
+            </div>
+            <button type="button" id="logout-btn" class="ml-1 text-slate-500 hover:text-error transition-colors" title="Logout">
+                <span class="material-symbols-outlined text-lg">logout</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="pt-24 px-6 pb-12">
+<div class="max-w-7xl mx-auto">
+
+    <!-- Welcome Banner -->
+    <div class="glass-panel p-8 rounded-2xl border border-white/5 mb-8 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-secondary rounded-full blur-[100px]"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-primary rounded-full blur-[100px]"></div>
+        </div>
+        <div class="relative z-10 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold font-headline tracking-tight mb-2">Welcome back, <span id="welcome-name" class="bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent">Commander</span></h1>
+                <p class="text-on-surface-variant max-w-xl">Your agentic shipment intelligence system is online. 8 specialized AI agents are ready to analyze routes, assess risks, and optimize logistics across land, sea, and air.</p>
+            </div>
+            <a href="/analysis" class="hidden md:flex items-center gap-3 px-6 py-4 kinetic-gradient rounded-xl text-white font-bold no-underline active:scale-95 transition-transform shadow-xl shadow-primary/30 hover:brightness-110">
+                <span class="material-symbols-outlined text-2xl">bolt</span>
+                <div>
+                    <div class="text-sm">Launch Analysis</div>
+                    <div class="text-[10px] opacity-80">8-Agent AI Pipeline</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass-panel p-5 rounded-xl border border-white/5 group hover:translate-y-[-2px] transition-all">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-secondary text-xl">analytics</span>
+                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Total Analyses</span>
+            </div>
+            <div class="text-2xl font-bold text-white font-mono" id="stat-total">—</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border border-white/5 group hover:translate-y-[-2px] transition-all">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-primary text-xl">groups</span>
+                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Organisation</span>
+            </div>
+            <div class="text-lg font-bold text-white truncate" id="stat-org">—</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border border-white/5 group hover:translate-y-[-2px] transition-all">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-tertiary text-xl">shield</span>
+                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Role</span>
+            </div>
+            <div class="text-lg font-bold text-white uppercase" id="stat-role">—</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border border-white/5 group hover:translate-y-[-2px] transition-all">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-secondary text-xl">hub</span>
+                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Active Agents</span>
+            </div>
+            <div class="text-2xl font-bold text-white font-mono">8</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-8">
+        <!-- LEFT: Recent Analyses -->
+        <div class="col-span-12 lg:col-span-8 space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold font-headline flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">confirmation_number</span> My Simulations
+                </h2>
+                <a href="/analysis" class="text-xs font-bold text-secondary uppercase tracking-widest hover:text-primary transition-colors no-underline">+ New Ticket</a>
+            </div>
+
+            <!-- Ticket filter pills -->
+            <div class="flex gap-2 flex-wrap" id="dash-ticket-filters">
+                <button onclick="dashFilterTickets('all',this)" class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-secondary/20 text-secondary border border-secondary/30 active" id="dash-filter-all">All</button>
+                <button onclick="dashFilterTickets('completed',this)" class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-surface-container text-outline border border-white/5 hover:border-secondary/30 hover:text-secondary transition-all">Completed</button>
+                <button onclick="dashFilterTickets('open',this)" class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-surface-container text-outline border border-white/5 hover:border-secondary/30 hover:text-secondary transition-all">Open</button>
+                <button onclick="dashFilterTickets('in_progress',this)" class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-surface-container text-outline border border-white/5 hover:border-secondary/30 hover:text-secondary transition-all">Running</button>
+            </div>
+
+            <div class="space-y-3" id="recent-analyses">
+                <div class="glass-panel p-6 rounded-xl border border-white/5 text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-4xl text-outline mb-2 block">confirmation_number</span>
+                    <p class="text-sm">No tickets yet. <a href="/analysis" class="text-secondary font-bold">Launch your first analysis →</a></p>
+                </div>
+            </div>
+
+            <!-- Cross-Organisation Visibility -->
+            <div class="mt-8">
+                <h2 class="text-xl font-bold font-headline flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-primary">visibility</span> Cross-Organisation Intelligence
+                </h2>
+                <div class="glass-panel p-6 rounded-xl border border-white/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-sm text-on-surface-variant">View analyses from other organisations. Request access or manage incoming requests.</p>
+                        <button onclick="openVisibilityModal()" class="px-4 py-2 bg-surface-container-high rounded-lg text-sm font-medium hover:bg-surface-bright transition-colors border border-outline-variant/10 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">add</span> Request Access
+                        </button>
+                    </div>
+
+                    <!-- Approved Orgs Section -->
+                    <div id="approved-orgs-section" class="hidden">
+                        <h3 class="text-xs font-bold text-secondary uppercase tracking-widest mb-3">Approved Organisations</h3>
+                        <div class="space-y-2" id="approved-orgs-list"></div>
+                    </div>
+
+                    <!-- Pending Requests (Admin View) -->
+                    <div id="pending-requests-section" class="hidden mt-4">
+                        <h3 class="text-xs font-bold text-tertiary uppercase tracking-widest mb-3">Pending Requests</h3>
+                        <div class="space-y-2" id="pending-requests-list"></div>
+                    </div>
+
+                    <div id="no-visibility-msg" class="text-center py-4">
+                        <span class="material-symbols-outlined text-3xl text-outline block mb-2">share</span>
+                        <p class="text-xs text-on-surface-variant">No cross-org connections yet. Request access to view analyses from partner organisations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Quick Actions & System Status -->
+        <div class="col-span-12 lg:col-span-4 space-y-6">
+            <!-- Quick Launch -->
+            <div class="glass-panel p-6 rounded-xl border border-white/5">
+                <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary text-lg">bolt</span> Quick Launch
+                </h3>
+                <div class="space-y-2">
+                    <button onclick="quickAnalysis('Pharmaceutical shipment from Delhi to Thiruvananthapuram Kerala in 3 days')" class="w-full p-3 bg-surface-container text-left rounded-lg hover:bg-surface-bright transition-all border border-white/5 group">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg">🇮🇳</span>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-secondary transition-colors">Delhi → Kerala</div>
+                                <div class="text-[10px] text-outline">Pharma • Road • 3 days</div>
+                            </div>
+                        </div>
+                    </button>
+                    <button onclick="quickAnalysis('Electronics cargo from Mumbai to Bangalore by road in 2 days')" class="w-full p-3 bg-surface-container text-left rounded-lg hover:bg-surface-bright transition-all border border-white/5 group">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg">🇮🇳</span>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-secondary transition-colors">Mumbai → Bangalore</div>
+                                <div class="text-[10px] text-outline">Electronics • Road • 2 days</div>
+                            </div>
+                        </div>
+                    </button>
+                    <button onclick="quickAnalysis('Electronics from Shanghai to Rotterdam via Suez Canal 28 days transit')" class="w-full p-3 bg-surface-container text-left rounded-lg hover:bg-surface-bright transition-all border border-white/5 group">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg">🌊</span>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-secondary transition-colors">Shanghai → Rotterdam</div>
+                                <div class="text-[10px] text-outline">Maritime • Suez • 28 days</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="glass-panel p-6 rounded-xl border border-white/5">
+                <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-lg">monitor_heart</span> System Health
+                </h3>
+                <div class="text-center mb-4">
+                    <div class="relative inline-flex items-center justify-center radial-progress from-secondary to-primary-dim" style="--value:99; --size:8rem; --thickness:0.5rem; width:8rem; height:8rem;">
+                        <div class="flex flex-col items-center">
+                            <span class="text-3xl font-bold text-white font-headline">99%</span>
+                            <span class="text-[10px] text-slate-500 uppercase tracking-wider">Uptime</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between p-2 bg-surface-container rounded-lg">
+                        <span class="text-xs text-on-surface-variant">API Gateway</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-[10px] font-bold text-secondary">Online</span></span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-surface-container rounded-lg">
+                        <span class="text-xs text-on-surface-variant">Agent Pipeline</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-[10px] font-bold text-secondary">Ready</span></span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-surface-container rounded-lg">
+                        <span class="text-xs text-on-surface-variant">Database</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-[10px] font-bold text-secondary">Connected</span></span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-surface-container rounded-lg">
+                        <span class="text-xs text-on-surface-variant">LLM (Groq)</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-[10px] font-bold text-secondary">Active</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Badges -->
+            <div class="glass-panel p-6 rounded-xl border border-white/5">
+                <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary text-lg">security</span> Platform Security
+                </h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-2 bg-surface-container rounded-lg text-center"><span class="text-[10px] font-mono text-secondary uppercase">JWT Token</span></div>
+                    <div class="p-2 bg-surface-container rounded-lg text-center"><span class="text-[10px] font-mono text-primary uppercase">AES-256</span></div>
+                    <div class="p-2 bg-surface-container rounded-lg text-center"><span class="text-[10px] font-mono text-tertiary uppercase">RBAC</span></div>
+                    <div class="p-2 bg-surface-container rounded-lg text-center"><span class="text-[10px] font-mono text-secondary uppercase">MFA/OTP</span></div>
+                    <div class="p-2 bg-surface-container rounded-lg text-center col-span-2"><span class="text-[10px] font-mono text-primary uppercase">Google OAuth 2.0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<!-- Visibility Request Modal -->
+<div id="visibility-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="glass-panel p-8 rounded-xl border border-white/5 w-full max-w-md shadow-2xl">
+        <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">share</span> Request Organisation Access
+        </h3>
+        <p class="text-sm text-on-surface-variant mb-4">Select an organisation to request visibility into their analyses.</p>
+        <div class="space-y-2 max-h-64 overflow-y-auto" id="modal-org-list">
+            <p class="text-sm text-outline text-center py-4">Loading organisations...</p>
+        </div>
+        <button onclick="document.getElementById('visibility-modal').classList.add('hidden')" class="w-full mt-4 py-2 bg-surface-container-high text-on-surface rounded-lg text-sm font-medium hover:bg-surface-bright transition-colors">Close</button>
+    </div>
+</div>
+
+<script>
+let _currentUser = null;
+
+// Auth guard + load user
+async function loadCurrentUser() {
+    try {
+        const r = await fetch('/api/auth/me', { credentials: 'include' });
+        // 401 = no token, 404 = stale JWT (user deleted), 403 = inactive
+        if (r.status === 401 || r.status === 404 || r.status === 403) {
+            if (r.status === 404 || r.status === 403) {
+                try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch(_) {}
+            }
+            window.location.href = '/login'; return;
+        }
+        if (!r.ok) return;
+        _currentUser = await r.json();
+        const avatar = document.getElementById('user-chip-avatar');
+        if (avatar) {
+            avatar.textContent = (_currentUser.display_name||'?')[0].toUpperCase();
+            avatar.style.background = _currentUser.role === 'superadmin'
+                ? 'linear-gradient(135deg,#00d9ff,#7C3AED)'
+                : _currentUser.role === 'admin'
+                    ? 'linear-gradient(135deg,#bd9dff,#7C3AED)'
+                    : 'linear-gradient(135deg,#00d9ff,#006880)';
+        }
+        document.getElementById('user-chip-name').textContent = _currentUser.display_name || 'User';
+        const orgEl = document.getElementById('user-chip-org');
+        if (orgEl) {
+            const roleTag = _currentUser.role === 'superadmin'
+                ? '<span style="color:#00d9ff;font-size:9px;font-weight:700;margin-left:4px;">⚡ SUPERADMIN</span>'
+                : _currentUser.role === 'admin'
+                    ? '<span style="color:#bd9dff;font-size:9px;font-weight:700;margin-left:4px;">ADMIN</span>'
+                    : '<span style="color:#00d9ff;font-size:9px;font-weight:700;margin-left:4px;">USER</span>';
+            orgEl.innerHTML = '🏢 ' + (_currentUser.org_name || '—') + roleTag;
+        }
+        document.getElementById('welcome-name').textContent = _currentUser.display_name || 'Commander';
+        document.getElementById('stat-org').textContent = _currentUser.org_name || '—';
+        document.getElementById('stat-role').textContent = (_currentUser.role||'—').toUpperCase();
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method:'POST', credentials:'include' });
+            window.location.href = '/login';
+        });
+        loadTickets();
+        loadApprovedOrgs();
+        if (_currentUser.role === 'admin' || _currentUser.role === 'superadmin') loadPendingRequests();
+        // Show admin link + auto-redirect superadmins to /admin
+        if (_currentUser.role === 'superadmin') {
+            const adminLink = document.getElementById('nav-admin-link');
+            if (adminLink) adminLink.classList.remove('hidden');
+            window.location.href = '/admin';
+            return;
+        }
+    } catch(e) { console.warn('Auth error:', e); }
+}
+
+let _dashTickets = [];
+let _dashFilter  = 'all';
+
+async function loadTickets() {
+    try {
+        const r = await fetch('/api/tickets', { credentials: 'include' });
+        if (!r.ok) { await loadHistory(); return; }
+        const data = await r.json();
+        _dashTickets = data.tickets || [];
+        document.getElementById('stat-total').textContent = _dashTickets.length;
+        _renderDashTickets();
+    } catch(e) { console.error('Tickets load failed:', e); await loadHistory(); }
+}
+
+function _renderDashTickets() {
+    const container = document.getElementById('recent-analyses');
+    const filtered = _dashFilter === 'all' ? _dashTickets : _dashTickets.filter(t => t.status === _dashFilter);
+    if (!filtered.length) {
+        const label = _dashFilter === 'all' ? '' : _dashFilter + ' ';
+        container.innerHTML = `<div class="glass-panel p-6 rounded-xl border border-white/5 text-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-4xl text-outline mb-2 block">confirmation_number</span>
+            <p class="text-sm">No ${label}tickets yet. <a href="/analysis" class="text-secondary font-bold">Launch your first analysis &rarr;</a></p>
+        </div>`;
+        return;
+    }
+    const modeIcon = { road:'🚗', sea:'🚢', air:'✈️' };
+    const statusCls = {
+        open:        'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+        in_progress: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+        completed:   'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        failed:      'bg-red-500/10 text-red-400 border-red-500/20',
+        closed:      'bg-slate-500/10 text-slate-400 border-slate-500/20',
+    };
+    const priorityDot = { low:'#4ade80', medium:'#fde68a', high:'#f97316', critical:'#ef4444' };
+    container.innerHTML = filtered.slice(0, 10).map(t => {
+        const hasThreat   = !!t.threat_json;
+        const hasReroutes = !!t.reroute_json;
+        const sc = statusCls[t.status] || statusCls.open;
+        const pd = priorityDot[t.priority] || '#aaa';
+        const url = `/analysis?uuid=${encodeURIComponent(t.shipment_uuid)}&ticket=${encodeURIComponent(t.ticket_id)}`;
+        return `<div class="glass-panel p-4 rounded-xl border border-white/5 hover:bg-surface-bright/30 hover:border-secondary/20 hover:translate-y-[-1px] transition-all cursor-pointer group" onclick="window.location.href='${url}'">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-lg">${modeIcon[t.transport_mode] || '📦'}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="text-[10px] font-mono font-bold text-primary">${t.ticket_id}</span>
+                            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:${pd}"></span>
+                            <span class="text-[9px] text-outline uppercase tracking-wide">${t.priority || 'medium'}</span>
+                        </div>
+                        <div class="text-sm font-bold text-white truncate group-hover:text-secondary transition-colors">${t.title || t.shipment_uuid}</div>
+                        <div class="text-[10px] text-outline mt-0.5">${t.origin || '?'} &rarr; ${t.destination || '?'} &middot; ${(t.transport_mode || '?').toUpperCase()} &middot; ${t.cargo_type || '?'}</div>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <span class="text-[9px] font-mono text-outline">${t.shipment_uuid ? t.shipment_uuid.substring(0,18) + '&hellip;' : '&mdash;'}</span>
+                            ${hasThreat   ? '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-red-900/30 text-red-400 border border-red-500/20">⚡ Threat</span>' : ''}
+                            ${hasReroutes ? '<span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-blue-900/30 text-blue-400 border border-blue-500/20">🔀 Rerouted</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                    <span class="px-2 py-1 rounded-md text-[9px] font-bold uppercase tracking-wider border ${sc}">${t.status || 'open'}</span>
+                    <span class="text-[9px] text-outline font-mono">${t.created_at ? new Date(t.created_at.replace(' ','T')).toLocaleDateString() : '&mdash;'}</span>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function dashFilterTickets(status, btn) {
+    _dashFilter = status;
+    document.querySelectorAll('#dash-ticket-filters button').forEach(b => {
+        b.style.background = '';
+        b.style.color = '';
+        b.style.borderColor = '';
+        b.setAttribute('data-active','');
+    });
+    btn.style.background = 'rgba(0,217,255,0.15)';
+    btn.style.color = '#00d9ff';
+    btn.style.borderColor = 'rgba(0,217,255,0.3)';
+    _renderDashTickets();
+}
+
+async function loadHistory() {
+    try {
+        const r = await fetch('/api/history', { credentials: 'include' });
+        if (!r.ok) return;
+        const items = await r.json();
+        document.getElementById('stat-total').textContent = items.length;
+        const container = document.getElementById('recent-analyses');
+        if (!items.length) return;
+        container.innerHTML = items.slice(0, 8).map(it => {
+            const ts = it.created_at ? new Date(it.created_at).toLocaleString() : '—';
+            const statusBg = it.status==='failed' ? 'bg-red-500/10 text-red-400 border-red-500/20' : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
+            return `<div class="glass-panel p-4 rounded-xl border border-white/5 hover:bg-surface-bright/30 transition-all cursor-pointer group" onclick="window.location.href='/analysis'">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0">
+                            <span class="material-symbols-outlined text-secondary">alt_route</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate group-hover:text-secondary transition-colors">${it.query || 'Analysis'}</div>
+                            <div class="text-[10px] text-outline font-mono">${ts}</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${statusBg} flex-shrink-0 ml-3">${it.status||'completed'}</span>
+                </div>
+            </div>`;
+        }).join('');
+    } catch(e) { console.error('History load failed:', e); }
+}
+
+async function loadApprovedOrgs() {
+    try {
+        const r = await fetch('/api/auth/visibility/approved', { credentials: 'include' });
+        if (!r.ok) return;
+        const orgs = await r.json();
+        if (!orgs.length) return;
+        document.getElementById('no-visibility-msg').classList.add('hidden');
+        const section = document.getElementById('approved-orgs-section');
+        section.classList.remove('hidden');
+        const list = document.getElementById('approved-orgs-list');
+        list.innerHTML = orgs.map(o => `
+            <div class="flex items-center justify-between p-3 bg-surface-container rounded-lg border border-white/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-secondary text-sm">corporate_fare</span>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">${o.org_name||o.name||'Org'}</div>
+                        <div class="text-[10px] text-outline">Approved</div>
+                    </div>
+                </div>
+                <span class="px-2 py-1 rounded bg-secondary-container/20 text-secondary text-[10px] font-bold">ACTIVE</span>
+            </div>`).join('');
+    } catch(e) {}
+}
+
+async function loadPendingRequests() {
+    try {
+        const r = await fetch('/api/auth/visibility/requests', { credentials: 'include' });
+        if (!r.ok) return;
+        const reqs = await r.json();
+        if (!reqs.length) return;
+        document.getElementById('no-visibility-msg').classList.add('hidden');
+        const section = document.getElementById('pending-requests-section');
+        section.classList.remove('hidden');
+        const list = document.getElementById('pending-requests-list');
+        list.innerHTML = reqs.filter(r => r.status === 'pending').map(req => `
+            <div class="flex items-center justify-between p-3 bg-surface-container rounded-lg border border-white/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-tertiary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-tertiary text-sm">person_add</span>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">${req.requester_org||'Unknown'}</div>
+                        <div class="text-[10px] text-outline">Wants to view your analyses</div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="respondVisibility(${req.id}, 'approved')" class="px-3 py-1 bg-secondary/20 text-secondary text-[10px] font-bold rounded hover:bg-secondary/30 transition-colors">Approve</button>
+                    <button onclick="respondVisibility(${req.id}, 'rejected')" class="px-3 py-1 bg-error/20 text-error text-[10px] font-bold rounded hover:bg-error/30 transition-colors">Reject</button>
+                </div>
+            </div>`).join('');
+    } catch(e) {}
+}
+
+async function respondVisibility(reqId, status) {
+    await fetch('/api/auth/visibility/respond', {
+        method:'POST', credentials:'include',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ request_id: reqId, status })
+    });
+    loadPendingRequests();
+    loadApprovedOrgs();
+}
+
+async function openVisibilityModal() {
+    document.getElementById('visibility-modal').classList.remove('hidden');
+    const list = document.getElementById('modal-org-list');
+    try {
+        const r = await fetch('/api/auth/orgs', { credentials:'include' });
+        const orgs = await r.json();
+        if (!orgs.length) { list.innerHTML = '<p class="text-sm text-outline text-center p-4">No other organisations found.</p>'; return; }
+        list.innerHTML = orgs.map(o => `
+            <button onclick="requestAccess(${o.id})" class="w-full p-3 bg-surface-container text-left rounded-lg hover:bg-surface-bright transition-all border border-white/5 flex items-center justify-between group">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-sm">corporate_fare</span></div>
+                    <span class="text-sm font-bold text-white group-hover:text-secondary transition-colors">${o.name}</span>
+                </div>
+                <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">arrow_forward</span>
+            </button>`).join('');
+    } catch(e) { list.innerHTML = '<p class="text-sm text-error p-4">Failed to load organisations</p>'; }
+}
+
+async function requestAccess(orgId) {
+    await fetch('/api/auth/visibility/request', {
+        method:'POST', credentials:'include',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ target_org_id: orgId })
+    });
+    document.getElementById('visibility-modal').classList.add('hidden');
+    alert('Access request sent!');
+}
+
+function quickAnalysis(query) {
+    sessionStorage.setItem('quick_query', query);
+    window.location.href = '/analysis';
+}
+
+loadCurrentUser();
+</script>
+</body></html>
