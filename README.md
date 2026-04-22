@@ -1,0 +1,1 @@
+This repository is a centralized collection of all projects created by participants during the hackathon. It serves as a single source of truth for codebases, enabling collaboration, learning, and future enhancements.
